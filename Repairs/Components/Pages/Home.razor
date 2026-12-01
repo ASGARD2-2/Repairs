@@ -1,7 +1,17 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Журнал ремонтів</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Журнал ремонтів комп'ютерної техніки</h1>
 
-Welcome to your new app.
+<p>
+    Тут зберігаються всі ремонти: який пристрій прийняли, що з ним було, коли його
+    віддали, скільки коштував ремонт і до якої дати діє гарантія.
+</p>
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-success" href="repairs/create">Додати ремонт</a>
+    <a class="btn btn-outline-primary" href="repairs">Усі ремонти</a>
+    <a class="btn btn-outline-primary" href="summary">Зведення</a>
+    <a class="btn btn-outline-primary" href="warranty">Гарантія</a>
+</div>

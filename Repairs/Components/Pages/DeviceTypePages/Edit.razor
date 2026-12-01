@@ -4,11 +4,9 @@
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Зміна типу пристрою – Журнал ремонтів</PageTitle>
 
-<h1>Edit</h1>
-
-<h2>DeviceType</h2>
+<h1>Зміна типу пристрою</h1>
 <hr />
 @if (DeviceType is null)
 {
@@ -24,18 +22,18 @@ else
                 <input type="hidden" name="DeviceType.Id" value="@DeviceType.Id" />
                 <div class="mb-3">
                 <span class="text-danger">*</span>
-                    <label for="name" class="form-label">Name:</label>
+                    <label for="name" class="form-label">Назва:</label>
                     <InputText id="name" @bind-Value="DeviceType.Name" class="form-control" aria-required="true"/>
                     <ValidationMessage For="() => DeviceType.Name" class="text-danger" />
                 </div>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">Зберегти</button>
             </EditForm>
         </div>
     </div>
 }
 
 <div>
-    <a href="/devicetypes">Back to List</a>
+    <a href="/devicetypes">До переліку</a>
 </div>
 
 @code {

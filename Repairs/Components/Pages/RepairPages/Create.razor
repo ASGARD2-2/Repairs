@@ -5,14 +5,12 @@
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Новий ремонт – Журнал ремонтів</PageTitle>
 
-<h1>Create</h1>
-
-<h2>Repair</h2>
+<h1>Новий ремонт</h1>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-4">
         <EditForm method="post" Model="Repair" OnValidSubmit="AddRepair" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>
@@ -21,50 +19,15 @@
                 <div class="alert alert-danger">@error</div>
             }
             <div class="mb-3">
-                <label for="devicename" class="form-label">DeviceName:</label> 
-                <InputText id="devicename" @bind-Value="Repair.DeviceName" class="form-control" /> 
-                <ValidationMessage For="() => Repair.DeviceName" class="text-danger" /> 
-            </div>        
+                <label for="devicename" class="form-label">Пристрій:</label>
+                <InputText id="devicename" @bind-Value="Repair.DeviceName" class="form-control" placeholder="Ноутбук HP 250 G8" />
+                <ValidationMessage For="() => Repair.DeviceName" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="problem" class="form-label">Problem:</label> 
-                <InputText id="problem" @bind-Value="Repair.Problem" class="form-control" /> 
-                <ValidationMessage For="() => Repair.Problem" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="receivedon" class="form-label">ReceivedOn:</label> 
-                <InputDate id="receivedon" @bind-Value="Repair.ReceivedOn" class="form-control" /> 
-                <ValidationMessage For="() => Repair.ReceivedOn" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="completedon" class="form-label">CompletedOn:</label> 
-                <InputDate id="completedon" @bind-Value="Repair.CompletedOn" class="form-control" /> 
-                <ValidationMessage For="() => Repair.CompletedOn" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="price" class="form-label">Price:</label> 
-                <InputNumber id="price" @bind-Value="Repair.Price" class="form-control" /> 
-                <ValidationMessage For="() => Repair.Price" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="partscost" class="form-label">PartsCost:</label> 
-                <InputNumber id="partscost" @bind-Value="Repair.PartsCost" class="form-control" /> 
-                <ValidationMessage For="() => Repair.PartsCost" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="warrantydays" class="form-label">WarrantyDays:</label> 
-                <InputNumber id="warrantydays" @bind-Value="Repair.WarrantyDays" class="form-control" /> 
-                <ValidationMessage For="() => Repair.WarrantyDays" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="status" class="form-label">Status:</label> 
-                <InputSelect id="status" @bind-Value="Repair.Status" class="form-select">
-                    @foreach (var s in Enum.GetValues<RepairStatus>())
-                    {
-                        <option value="@s">@s</option>
-                    }
-                </InputSelect> 
-                <ValidationMessage For="() => Repair.Status" class="text-danger" /> 
-            </div>        
+                <label for="problem" class="form-label">Несправність:</label>
+                <InputText id="problem" @bind-Value="Repair.Problem" class="form-control" />
+                <ValidationMessage For="() => Repair.Problem" class="text-danger" />
+            </div>
             <div class="mb-3">
                 <label for="devicetype" class="form-label">Тип пристрою:</label>
                 <InputSelect id="devicetype" @bind-Value="Repair.DeviceTypeId" class="form-select">
@@ -83,13 +46,45 @@
                     }
                 </InputSelect>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
+            <div class="mb-3">
+                <label for="receivedon" class="form-label">Дата прийому:</label>
+                <InputDate id="receivedon" @bind-Value="Repair.ReceivedOn" class="form-control" />
+                <ValidationMessage For="() => Repair.ReceivedOn" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="completedon" class="form-label">Дата завершення:</label>
+                <InputDate id="completedon" @bind-Value="Repair.CompletedOn" class="form-control" />
+                <ValidationMessage For="() => Repair.CompletedOn" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="price" class="form-label">Вартість ремонту, грн:</label>
+                <InputNumber id="price" @bind-Value="Repair.Price" class="form-control" />
+                <ValidationMessage For="() => Repair.Price" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="partscost" class="form-label">З них запчастини, грн:</label>
+                <InputNumber id="partscost" @bind-Value="Repair.PartsCost" class="form-control" />
+                <ValidationMessage For="() => Repair.PartsCost" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="warrantydays" class="form-label">Гарантія, днів:</label>
+                <InputNumber id="warrantydays" @bind-Value="Repair.WarrantyDays" class="form-control" />
+                <ValidationMessage For="() => Repair.WarrantyDays" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="status" class="form-label">Стан:</label>
+                <InputSelect id="status" @bind-Value="Repair.Status" class="form-select">
+                    @foreach (var s in Enum.GetValues<RepairStatus>())
+                    {
+                        <option value="@s">@s.ToUkrainian()</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Repair.Status" class="text-danger" />
+            </div>
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a class="btn btn-outline-secondary ms-2" href="/repairs">Скасувати</a>
         </EditForm>
     </div>
-</div>
-
-<div>
-    <a href="/repairs">Back to List</a>
 </div>
 
 @code {
@@ -130,6 +125,6 @@
             error = "Цей пристрій уже прийнято в цей день. Перевірте назву або дату прийому";
             return;
         }
-        NavigationManager.NavigateTo("/repairs");
+        NavigationManager.NavigateTo("/repairs?saved=true");
     }
 }

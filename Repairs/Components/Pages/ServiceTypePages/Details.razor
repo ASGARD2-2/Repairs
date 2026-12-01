@@ -4,12 +4,11 @@
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Подробиці виду послуги – Журнал ремонтів</PageTitle>
 
-<h1>Details</h1>
+<h1>Подробиці виду послуги</h1>
 
 <div>
-    <h2>ServiceType</h2>
     <hr />
     @if (servicetype is null)
     {
@@ -17,12 +16,12 @@
     }
     else {
         <dl class="row">
-            <dt class="col-sm-2">Name</dt>
+            <dt class="col-sm-2">Назва</dt>
             <dd class="col-sm-10">@servicetype.Name</dd>
         </dl>
         <div>
-            <a href="@($"/servicetypes/edit?id={servicetype.Id}")">Edit</a> |
-            <a href="@($"/servicetypes")">Back to List</a>
+            <a href="@($"/servicetypes/edit?id={servicetype.Id}")">Змінити</a> |
+            <a href="@($"/servicetypes")">До переліку</a>
         </div>
     }
 </div>

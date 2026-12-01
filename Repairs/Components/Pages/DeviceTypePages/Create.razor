@@ -4,11 +4,9 @@
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Новий тип пристрою – Журнал ремонтів</PageTitle>
 
-<h1>Create</h1>
-
-<h2>DeviceType</h2>
+<h1>Новий тип пристрою</h1>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -17,17 +15,17 @@
             <ValidationSummary class="text-danger" role="alert"/>
             <div class="mb-3">
                 <span class="text-danger">*</span>
-                <label for="name" class="form-label">Name:</label> 
+                <label for="name" class="form-label">Назва:</label> 
                 <InputText id="name" @bind-Value="DeviceType.Name" class="form-control" aria-required="true"/> 
                 <ValidationMessage For="() => DeviceType.Name" class="text-danger" /> 
             </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary">Зберегти</button>
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/devicetypes">Back to List</a>
+    <a href="/devicetypes">До переліку</a>
 </div>
 
 @code {

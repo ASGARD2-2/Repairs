@@ -5,19 +5,28 @@
 @using Repairs.Data
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Ремонти – Журнал ремонтів</PageTitle>
 
-<h1>Index</h1>
+<h1>Ремонти</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
+@if (Deleted)
+{
+    <div class="alert alert-success">Запис видалено</div>
+}
 
 <p>
-    <a href="repairs/create">Create New</a>
+    <a class="btn btn-success" href="repairs/create">Додати ремонт</a>
 </p>
 
 <form method="get" class="row g-2 mb-3">
-    <div class="col">
+    <div class="col-12 col-md">
         <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою пристрою" />
     </div>
-    <div class="col">
+    <div class="col-12 col-md">
         <select name="deviceTypeId" class="form-select">
             <option value="">Усі типи пристроїв</option>
             @foreach (var d in deviceTypes)
@@ -26,48 +35,68 @@
             }
         </select>
     </div>
-    <div class="col">
+    <div class="col-12 col-md">
         <select name="sort" class="form-select">
             <option value="">За назвою</option>
             <option value="price" selected="@(Sort == "price")">За вартістю</option>
             <option value="date" selected="@(Sort == "date")">За датою прийому</option>
         </select>
     </div>
-    <div class="col-auto">
+    <div class="col-12 col-md-auto">
         <button type="submit" class="btn btn-primary">Шукати</button>
     </div>
 </form>
 
-<QuickGrid Class="table" Items="@repairs.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
-    <PropertyColumn Property="repair => repair.DeviceName" />
-    <PropertyColumn Property="repair => repair.Problem" />
-    <PropertyColumn Property="repair => repair.ReceivedOn" />
-    <PropertyColumn Property="repair => repair.CompletedOn" />
-    <PropertyColumn Property="repair => repair.Price" />
-    <PropertyColumn Property="repair => repair.PartsCost" />
-    <PropertyColumn Property="repair => repair.WarrantyDays" />
-    <PropertyColumn Property="repair => repair.Status" />
-    <PropertyColumn Property="repair => repair.DeviceType!.Name" Title="Тип пристрою" />
-    <PropertyColumn Property="repair => repair.ServiceType!.Name" Title="Вид послуги" />
-
-    <TemplateColumn Context="repair">
-        <a href="@($"repairs/edit?id={repair.Id}")">Edit</a> |
-        <a href="@($"repairs/details?id={repair.Id}")">Details</a> |
-        <a href="@($"repairs/delete?id={repair.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
-
-<nav>
-    @if (CurrentPage > 1)
+@if (repairs.Count == 0)
+{
+    @if (IsFiltered)
     {
-        <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage - 1)">Назад</a>
+        <div class="alert alert-info">
+            За цими умовами нічого не знайдено. <a href="/repairs">Скинути пошук</a>.
+        </div>
     }
-    <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (repairs.Count > CurrentPage * PageSize)
+    else
     {
-        <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage + 1)">Далі</a>
+        <div class="alert alert-info">
+            Ремонтів ще немає. <a href="/repairs/create">Додайте перший ремонт</a>.
+        </div>
     }
-</nav>
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table" Items="@repairs.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+            <TemplateColumn Title="Пристрій" Context="repair">
+                <a href="@($"repairs/details?id={repair.Id}")">@repair.DeviceName</a>
+            </TemplateColumn>
+            <PropertyColumn Property="repair => repair.DeviceType!.Name" Title="Тип" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="repair => repair.ServiceType!.Name" Title="Послуга" Class="d-none d-xl-table-cell" />
+            <PropertyColumn Property="repair => repair.ReceivedOn" Title="Прийнято" Format="dd.MM.yyyy" />
+            <PropertyColumn Property="repair => repair.CompletedOn" Title="Завершено" Format="dd.MM.yyyy" Class="d-none d-xxl-table-cell" />
+            <PropertyColumn Property="repair => repair.Price" Title="Вартість, грн" Format="N2" />
+            <TemplateColumn Title="Стан" Context="repair">
+                @repair.Status.ToUkrainian()
+            </TemplateColumn>
+
+            <TemplateColumn Context="repair" Class="text-nowrap">
+                <a href="@($"repairs/edit?id={repair.Id}")">Змінити</a> |
+                <a href="@($"repairs/delete?id={repair.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
+
+    <nav>
+        @if (CurrentPage > 1)
+        {
+            <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage - 1)">Назад</a>
+        }
+        <span class="mx-2">Сторінка @CurrentPage</span>
+        @if (repairs.Count > CurrentPage * PageSize)
+        {
+            <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage + 1)">Далі</a>
+        }
+    </nav>
+}
 
 @code {
     private const int PageSize = 10;
@@ -77,6 +106,11 @@
     [SupplyParameterFromQuery] public string? Search { get; set; }
     [SupplyParameterFromQuery] public int? DeviceTypeId { get; set; }
     [SupplyParameterFromQuery] public string? Sort { get; set; }
+
+    [SupplyParameterFromQuery(Name = "saved")] public bool Saved { get; set; }
+    [SupplyParameterFromQuery(Name = "deleted")] public bool Deleted { get; set; }
+
+    private bool IsFiltered => !string.IsNullOrWhiteSpace(Search) || DeviceTypeId is not null;
 
     private List<Repair> repairs = new();
     private List<DeviceType> deviceTypes = new();

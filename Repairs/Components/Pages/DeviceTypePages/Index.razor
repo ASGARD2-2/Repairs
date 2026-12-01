@@ -6,21 +6,21 @@
 @implements IAsyncDisposable
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Типи пристроїв – Журнал ремонтів</PageTitle>
 
-<h1>Index</h1>
+<h1>Типи пристроїв</h1>
 
 <p>
-    <a href="devicetypes/create">Create New</a>
+    <a class="btn btn-success" href="devicetypes/create">Додати</a>
 </p>
 
-<QuickGrid Class="table" Items="context.DeviceTypes">
-    <PropertyColumn Property="devicetype => devicetype.Name" />
+<QuickGrid Class="table" Items="context.DeviceTypes.OrderBy(x => x.Name)">
+    <PropertyColumn Property="devicetype => devicetype.Name" Title="Назва" />
 
     <TemplateColumn Context="devicetype">
-        <a href="@($"devicetypes/edit?id={devicetype.Id}")">Edit</a> |
-        <a href="@($"devicetypes/details?id={devicetype.Id}")">Details</a> |
-        <a href="@($"devicetypes/delete?id={devicetype.Id}")">Delete</a>
+        <a href="@($"devicetypes/edit?id={devicetype.Id}")">Змінити</a> |
+        <a href="@($"devicetypes/details?id={devicetype.Id}")">Подробиці</a> |
+        <a href="@($"devicetypes/delete?id={devicetype.Id}")">Видалити</a>
     </TemplateColumn>
 </QuickGrid>
 

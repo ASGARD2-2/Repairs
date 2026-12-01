@@ -4,12 +4,11 @@
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Подробиці ремонту – Журнал ремонтів</PageTitle>
 
-<h1>Details</h1>
+<h1>Подробиці ремонту</h1>
 
 <div>
-    <h2>Repair</h2>
     <hr />
     @if (repair is null)
     {
@@ -18,8 +17,8 @@
     else {
         <RepairCard Repair="repair" Caption="Подробиці запису" />
         <div>
-            <a href="@($"/repairs/edit?id={repair.Id}")">Edit</a> |
-            <a href="@($"/repairs")">Back to List</a>
+            <a class="btn btn-primary" href="@($"/repairs/edit?id={repair.Id}")">Змінити</a>
+            <a class="btn btn-outline-secondary ms-2" href="/repairs">До переліку</a>
         </div>
     }
 </div>
