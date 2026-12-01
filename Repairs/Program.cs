@@ -1,9 +1,15 @@
+﻿using Microsoft.EntityFrameworkCore;
 using Repairs.Components;
+using Repairs.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents();
+
+builder.Services.AddDbContextFactory<RepairsContext>(o =>
+    o.UseSqlite("Data Source=repairs.db")); // тимчасово, у ЛР 13 перенесу в appsettings.json
+builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 var app = builder.Build();
 
