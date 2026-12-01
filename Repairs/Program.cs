@@ -14,12 +14,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents();
 
 builder.Services.AddDbContextFactory<RepairsContext>(o =>
-    o.UseSqlite("Data Source=repairs.db")); // тимчасово, у ЛР 13 перенесу в appsettings.json
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+var factory = app.Services.GetRequiredService<IDbContextFactory<RepairsContext>>();
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

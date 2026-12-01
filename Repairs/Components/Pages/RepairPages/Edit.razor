@@ -4,6 +4,7 @@
 @using Repairs.Models
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Зміна ремонту – Журнал ремонтів</PageTitle>
 
@@ -11,7 +12,10 @@
 <hr />
 @if (Repair is null)
 {
-    <p><em>Loading...</em></p>
+    <div class="alert alert-warning">
+        Запис не знайдено – можливо, його видалено.
+        <a href="/repairs">До переліку</a>.
+    </div>
 }
 else
 {
@@ -112,11 +116,6 @@ else
         Repair ??= await context.Repairs.FirstOrDefaultAsync(m => m.Id == Id);
         deviceTypes = await context.DeviceTypes.OrderBy(d => d.Name).ToListAsync();
         serviceTypes = await context.ServiceTypes.OrderBy(s => s.Name).ToListAsync();
-
-        if (Repair is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -139,7 +138,8 @@ else
         {
             if (!await RepairExistsAsync(Repair!.Id))
             {
-                NavigationManager.NotFound();
+                error = "Запис не знайдено – можливо, його вже видалили";
+                return;
             }
             else
             {
@@ -153,6 +153,7 @@ else
             return;
         }
 
+        Logger.LogInformation("Змінено ремонт {Id}", Repair.Id);
         NavigationManager.NavigateTo("/repairs?saved=true");
     }
 

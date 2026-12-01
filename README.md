@@ -20,6 +20,73 @@ SQLite, мінімальний вебсервіс з описом OpenAPI, мо�
 закінчується найближчими днями, позначено окремо. Так можна швидко перевірити,
 чи має клієнт, який повернувся з тим самим пристроєм, право на безкоштовний ремонт.
 
+## Як запустити
+
+Потрібен **.NET SDK 10** (https://dotnet.microsoft.com/download) і Git.
+
+```
+git clone https://github.com/ASGARD2-2/Repairs.git
+cd Repairs/Repairs
+dotnet run
+```
+
+У консолі з'явиться адреса на кшталт `http://localhost:5280` - її треба відкрити в браузері.
+Окремо створювати базу не потрібно: файл `repairs.db` з'явиться сам під час першого
+запуску, бо застосунок застосовує міграції під час старту. Спершу база порожня: додайте
+кілька типів пристроїв і видів послуг, а потім ремонти.
+
+Модульні тести запускаються з кореневого каталогу репозиторію:
+
+```
+dotnet test
+```
+
+### Налаштування
+
+У файлі `Repairs/appsettings.json`:
+
+| Ключ | Що задає |
+|---|---|
+| `ConnectionStrings:Default` | рядок підключення до бази SQLite |
+| `Repairs:PageSize` | кількість ремонтів на одній сторінці переліку |
+| `Repairs:Title` | назва застосунку в заголовку меню |
+| `Repairs:WarrantyWarnDays` | за скільки днів до кінця гарантії позначати її як «скоро закінчиться» |
+
+### Публікація
+
+```
+cd Repairs
+dotnet publish -c Release -o ../publish
+cd ../publish
+dotnet Repairs.dll
+```
+
+Опублікована збірка працює в середовищі Production і створює свою, порожню базу.
+Сторінка `/scalar` і опис `/openapi/v1.json` там не публікуються.
+
+### Контейнер
+
+Образ збирається засобами .NET SDK, без файлу Dockerfile. Якщо Docker встановлено:
+
+```
+cd Repairs
+dotnet publish -c Release --os linux --arch x64 -p:ContainerImageTag=latest /t:PublishContainer
+docker volume create repairs-data
+docker run --rm -p 8080:8080 -v repairs-data:/home/app/data -e ConnectionStrings__Default="Data Source=/home/app/data/repairs.db" repairs:latest
+```
+
+Застосунок відкривається за адресою http://localhost:8080. База лежить у томі
+`repairs-data`, тому записи не зникають після перезапуску контейнера. Якщо контейнер
+пише «unable to open database file», до `docker run` треба додати `--user root`
+(Docker створює каталог тому від імені root).
+
+Без Docker образ можна зібрати в архів і потім завантажити на машині з Docker:
+
+```
+dotnet publish -c Release --os linux --arch x64 -p:ContainerImageTag=latest -p:ContainerArchiveOutputPath=../publish/repairs-image.tar.gz /t:PublishContainer
+docker load -i ../publish/repairs-image.tar.gz
+```
+
 ## Вебсервіс
 
 Дані застосунку доступні у форматі JSON:

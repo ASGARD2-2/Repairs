@@ -3,6 +3,7 @@
 @using Repairs.Data
 @using Repairs.Services
 @inject IDbContextFactory<RepairsContext> DbFactory
+@inject IConfiguration Config
 
 <PageTitle>Гарантія – Журнал ремонтів</PageTitle>
 
@@ -45,7 +46,7 @@ else
 }
 
 @code {
-    private const int WarnDays = 14;
+    private int WarnDays => Config.GetValue<int>("Repairs:WarrantyWarnDays");
     private readonly DateOnly today = DateOnly.FromDateTime(DateTime.Today);
     private List<WarrantyRow> rows = new();
 

@@ -4,6 +4,7 @@
 @using Repairs.Models
 @using Repairs.Data
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject IConfiguration Config
 
 <PageTitle>Ремонти – Журнал ремонтів</PageTitle>
 
@@ -99,7 +100,7 @@ else
 }
 
 @code {
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("Repairs:PageSize");
     [SupplyParameterFromQuery] public int? Page { get; set; }
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 

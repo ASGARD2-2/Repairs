@@ -12,7 +12,10 @@
     <hr />
     @if (repair is null)
     {
-        <p><em>Loading...</em></p>
+        <div class="alert alert-warning">
+            Запис не знайдено – можливо, його видалено.
+            <a href="/repairs">До переліку</a>.
+        </div>
     }
     else {
         <RepairCard Repair="repair" Caption="Подробиці запису" />
@@ -35,10 +38,5 @@
         repair = await context.Repairs
             .Include(x => x.DeviceType).Include(x => x.ServiceType)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (repair is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 }

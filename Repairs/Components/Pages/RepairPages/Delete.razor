@@ -3,13 +3,17 @@
 @using Repairs.Models
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Delete> Logger
 
 <PageTitle>Видалення ремонту – Журнал ремонтів</PageTitle>
 
 <div>
     @if (repair is null)
     {
-        <p><em>Loading...</em></p>
+        <div class="alert alert-warning">
+            Запис не знайдено – можливо, його видалено.
+            <a href="/repairs">До переліку</a>.
+        </div>
     }
     else {
         <h1>Видалити «@repair.DeviceName»?</h1>
@@ -35,11 +39,6 @@
         repair = await context.Repairs
             .Include(x => x.DeviceType).Include(x => x.ServiceType)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (repair is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task DeleteRepair()
@@ -47,6 +46,7 @@
         await using var context = await DbFactory.CreateDbContextAsync();
         context.Repairs.Remove(repair!);
         await context.SaveChangesAsync();
+        Logger.LogInformation("Видалено ремонт {Id}", repair!.Id);
         NavigationManager.NavigateTo("/repairs?deleted=true");
     }
 }

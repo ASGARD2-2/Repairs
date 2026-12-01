@@ -429,3 +429,72 @@ ORDER BY COALESCE(SUM("r"."Price"), 0.0) DESC
 - https://xunit.net/docs/getting-started/v2/getting-started
 - https://learn.microsoft.com/dotnet/core/testing/
 - https://learn.microsoft.com/ef/core/testing/
+
+## ЛР 13. Конфігурація, журналювання, публікація, контейнер
+
+Налаштування (`appsettings.json`):
+- рядок підключення `ConnectionStrings:Default` - тепер його немає в коді, `Program.cs`
+  бере його через `GetConnectionString("Default")`;
+- `Repairs:PageSize` - скільки записів на сторінці переліку (замість сталої 10);
+- `Repairs:Title` - назва в заголовку меню (`@Config["Repairs:Title"]` у `NavMenu.razor`);
+- `Repairs:WarrantyWarnDays` - за скільки днів до кінця гарантії підсвічувати рядок.
+Перевірив: поставив PageSize 3, Title «Майстерня ПК», WarrantyWarnDays 40 - на сторінці
+стало 3 записи, змінився заголовок меню, на сторінці гарантії стало 3 позначки замість 1.
+Потім повернув значення.
+
+Секрети: виконав `dotnet user-secrets init` і `dotnet user-secrets set "Repairs:ApiKey" ...`.
+Значення лежить у профілі користувача Windows, а не в проєкті, у `Repairs.csproj` з'явився
+тільки `UserSecretsId`. Ключ ніде не використовується - це вправа. Секрети читаються
+лише в Development.
+
+Журнал: у `Create.razor`, `Edit.razor`, `Delete.razor` - `@inject ILogger<Create> Logger`
+і т. д. Після збереження пишу «Створено ремонт {Id}», «Змінено ремонт {Id}», «Видалено
+ремонт {Id}». Пишу тільки подію та ідентифікатор, без вмісту форми. Просто `ILogger` без
+типу не зареєстрований, тому `@inject ILogger Logger` дав би помилку. Щоб у консолі не
+було кожного SQL-запиту, для `Microsoft.EntityFrameworkCore.Database.Command` поставив
+рівень Warning.
+
+Міграції під час запуску: у `Program.cs` після `builder.Build()` беру фабрику контекстів і
+викликаю `MigrateAsync()`. Це потрібно для опублікованої збірки й контейнера: там немає
+`dotnet ef`, а база має створитися сама.
+
+Відсутній запис: генератор у .NET 10 поставив у Details/Edit/Delete виклик
+`NavigationManager.NotFound()`, і користувач бачив загальну сторінку «не знайдено». Я
+прибрав його, а гілку `@if (repair is null)` з «Loading...» замінив на повідомлення «Запис
+не знайдено – можливо, його видалено» з посиланням на перелік. У `Edit.razor` такий самий
+текст показую, якщо запис видалили, поки форма була відкрита
+(`DbUpdateConcurrencyException`). Перевірив адреси з `id=99999` для всіх трьох сторінок.
+
+Production: тимчасово додав `throw new Exception("перевірка")` у `Summary.razor`.
+У Development видно повний стек викликів з шляхом до файлу й номером рядка, у Production -
+лише сторінка «Помилка. Під час обробки запиту щось пішло не так» (переклав `Error.razor`).
+Показувати стек стороннім не можна, бо видно будову застосунку. Для запуску в Production
+через `dotnet run` потрібен `--no-launch-profile`, інакше змінна з `launchSettings.json`
+перекриє `ASPNETCORE_ENVIRONMENT` і застосунок однаково стартує в Development. Рядок з
+винятком потім прибрав.
+
+Публікація: `dotnet publish -c Release -o ../publish`, запуск `dotnet Repairs.dll` з
+каталогу `publish`. Застосунок стартує, сам створює порожню `repairs.db`, сторінки й
+`/api/repairs` працюють, а `/scalar` і `/openapi/v1.json` дають 404, бо це Production.
+Каталог `publish/` є в `.gitignore`.
+
+Контейнер: Docker на моєму комп'ютері немає (потрібні права адміністратора). Тому образ
+зібрав засобами SDK в архів:
+`dotnet publish -c Release --os linux --arch x64 -p:ContainerImageTag=latest -p:ContainerArchiveOutputPath=../publish/repairs-image.tar.gz /t:PublishContainer`.
+Вийшов образ `repairs:latest` (близько 120 МБ) на основі `mcr.microsoft.com/dotnet/aspnet:10.0`.
+Перевірив його опис в архіві: порт 8080, користувач 1654 (це `app`), запуск
+`dotnet /app/Repairs.dll`. Порядок запуску з томом для бази описав у README. Базу в
+контейнері кладу в том `/home/app/data`, бо користувач `app` не може створювати файли в
+`/app`, а контейнер з `--rm` зникає разом зі своїми файлами. Шлях задаю змінною
+`ConnectionStrings__Default` (подвійне підкреслення замість двокрапки).
+
+README: додав розділ «Як запустити», налаштування, публікацію й контейнер. Інструкцію
+перевірив на чистій копії: клонував репозиторій у порожній каталог і виконав кроки з README.
+
+Джерела:
+- https://learn.microsoft.com/aspnet/core/fundamentals/configuration/
+- https://learn.microsoft.com/aspnet/core/security/app-secrets
+- https://learn.microsoft.com/dotnet/core/extensions/logging
+- https://learn.microsoft.com/aspnet/core/fundamentals/error-handling
+- https://learn.microsoft.com/aspnet/core/host-and-deploy/
+- https://learn.microsoft.com/dotnet/core/containers/sdk-publish

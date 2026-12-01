@@ -4,6 +4,7 @@
 @using Repairs.Models
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Create> Logger
 
 <PageTitle>Новий ремонт – Журнал ремонтів</PageTitle>
 
@@ -125,6 +126,7 @@
             error = "Цей пристрій уже прийнято в цей день. Перевірте назву або дату прийому";
             return;
         }
+        Logger.LogInformation("Створено ремонт {Id}", Repair.Id);
         NavigationManager.NavigateTo("/repairs?saved=true");
     }
 }
