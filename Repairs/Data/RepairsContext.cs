@@ -15,5 +15,9 @@ public class RepairsContext : DbContext
         // в SQLite немає decimal, тому гроші зберігаю як double
         b.Entity<Repair>().Property(x => x.Price).HasConversion<double>();
         b.Entity<Repair>().Property(x => x.PartsCost).HasConversion<double>();
+
+        b.Entity<Repair>()
+            .HasIndex(x => new { x.DeviceName, x.ReceivedOn })
+            .IsUnique();
     }
 }

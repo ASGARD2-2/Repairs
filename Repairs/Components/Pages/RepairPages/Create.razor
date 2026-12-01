@@ -1,5 +1,6 @@
 @page "/repairs/create"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using Repairs.Models
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 @inject NavigationManager NavigationManager
@@ -15,6 +16,10 @@
         <EditForm method="post" Model="Repair" OnValidSubmit="AddRepair" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>
+            @if (error is not null)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
             <div class="mb-3">
                 <label for="devicename" class="form-label">DeviceName:</label> 
                 <InputText id="devicename" @bind-Value="Repair.DeviceName" class="form-control" /> 
@@ -73,14 +78,30 @@
     [SupplyParameterFromForm]
     private Repair Repair { get; set; } = default!;
 
-    protected override void OnInitialized() => Repair ??= new();
+    private string? error;
+
+    protected override void OnInitialized() =>
+        Repair ??= new() { ReceivedOn = DateOnly.FromDateTime(DateTime.Today) };
 
     // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddRepair()
     {
+        error = RepairRules.Validate(Repair);
+        if (error is not null)
+            return;
+
         using var context = DbFactory.CreateDbContext();
         context.Repairs.Add(Repair);
-        await context.SaveChangesAsync();
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Цей пристрій уже прийнято в цей день. Перевірте назву або дату прийому";
+            return;
+        }
         NavigationManager.NavigateTo("/repairs");
     }
 }

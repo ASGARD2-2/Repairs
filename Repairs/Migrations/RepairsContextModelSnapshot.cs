@@ -28,6 +28,7 @@ namespace Repairs.Migrations
 
                     b.Property<string>("DeviceName")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<double>("PartsCost")
@@ -37,6 +38,7 @@ namespace Repairs.Migrations
                         .HasColumnType("REAL");
 
                     b.Property<string>("Problem")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("ReceivedOn")
@@ -49,6 +51,9 @@ namespace Repairs.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeviceName", "ReceivedOn")
+                        .IsUnique();
 
                     b.ToTable("Repairs");
                 });
