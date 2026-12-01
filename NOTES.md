@@ -350,3 +350,40 @@ ORDER BY COALESCE(SUM("r"."Price"), 0.0) DESC
 - https://learn.microsoft.com/aspnet/core/blazor/components/css-isolation
 - https://learn.microsoft.com/aspnet/core/blazor/components/quickgrid
 - https://getbootstrap.com/docs/
+
+## ЛР 11. Вебсервіс
+
+- Чотири кінцеві точки в групі `/api` (`MapGroup`): `/repairs`, `/repairs/{id}`,
+  `/summary` і ще `/warranty` для особливості проєкту. Фабрику контекстів кожна точка
+  отримує параметром функції - платформа підставляє її сама, як і `@inject` у сторінках.
+- Віддаю не `Repair`, а `RepairDto` (файл `Api/RepairDto.cs`). У `Repair` є навігаційні
+  властивості, які при перетворенні на JSON можуть дати цикли, і службове поле
+  `DeviceNameSearch`. А собівартість запчастин (`PartsCost`) клієнту не потрібна - це
+  внутрішня інформація майстра. Замість ключів довідників у DTO одразу назви, а стан -
+  українською.
+- DTO описано в окремому файлі, бо в `Program.cs` оператори верхнього рівня, і тип перед
+  ними дає помилку CS8803.
+- `SummaryRow` і `WarrantyRow` - це вже типи «тільки для показу», тому їх віддаю як є.
+- Для неіснуючого запису повертаю `TypedResults.NotFound()` (код 404). `TypedResults`, на
+  відміну від `Results`, має конкретний тип результату, тому в описі OpenAPI для
+  `/api/repairs/{id}` автоматично з'явились дві відповіді: 200 зі схемою `RepairDto` і 404.
+- Знайшов проблему: 404 від вебсервісу приходив як HTML-сторінка «Сторінку не знайдено».
+  Її підставляв `UseStatusCodePagesWithReExecute` з шаблону. Спершу спробував обгорнути
+  його в `UseWhen` для всіх адрес, крім `/api`, але тоді звичайна неіснуюча сторінка
+  стала порожньою. Тому зробив інакше: для групи `/api` додав фільтр
+  (`AddEndpointFilter`), який вимикає `IStatusCodePagesFeature`. Тепер вебсервіс віддає
+  порожній 404, а сторінки, як і раніше, показують «Сторінку не знайдено».
+- OpenAPI вбудований (`Microsoft.AspNetCore.OpenApi`, `AddOpenApi` + `MapOpenApi`), сторінка
+  перегляду - Scalar (`/scalar`). Обидва підключені тільки в Development.
+- `Repairs.http` - запити до всіх точок. Виконав усі: перелік повертає 17 записів, запис 1 -
+  JSON, запис 99999 - 404 без тіла, зведення - 6 рядків, гарантія - 5 рядків.
+
+Доступ до вебсервісу ніяк не обмежений, тому віддаю тільки те, що не страшно показати
+сторонньому.
+
+Джерела:
+- https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/overview
+- https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview
+- https://learn.microsoft.com/aspnet/core/tutorials/min-web-api
+- https://guides.scalar.com/scalar/scalar-api-references/net-integration
+- https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/

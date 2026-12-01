@@ -1,0 +1,19 @@
+@host = http://localhost:5280
+
+### Перелік ремонтів
+GET {{host}}/api/repairs
+
+### Один ремонт
+GET {{host}}/api/repairs/1
+
+### Неіснуючий ремонт (очікую 404)
+GET {{host}}/api/repairs/99999
+
+### Зведення за типами пристроїв
+GET {{host}}/api/summary
+
+### Ремонти з чинною гарантією
+GET {{host}}/api/warranty
+
+### Опис вебсервісу у форматі OpenAPI
+GET {{host}}/openapi/v1.json
