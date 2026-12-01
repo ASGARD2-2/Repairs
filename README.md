@@ -1,4 +1,4 @@
-# Repairs — журнал ремонтів комп'ютерної техніки
+# Repairs - журнал ремонтів комп'ютерної техніки
 
 Навчальний проєкт з дисципліни «Програмування на платформі .NET».
 
@@ -130,6 +130,7 @@ classDiagram
         +decimal PartsCost
         +int WarrantyDays
         +RepairStatus Status
+        +string DeviceNameSearch
         +int DeviceTypeId
         +int ServiceTypeId
     }
