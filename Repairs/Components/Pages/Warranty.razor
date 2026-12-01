@@ -1,0 +1,55 @@
+@page "/warranty"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Data
+@using Repairs.Services
+@inject IDbContextFactory<RepairsContext> DbFactory
+
+<PageTitle>Гарантія</PageTitle>
+
+<h1>Гарантія</h1>
+<p>Ремонти, на які гарантія ще діє (станом на @today.ToString("dd.MM.yyyy")).</p>
+
+@if (rows.Count == 0)
+{
+    <div class="alert alert-info">
+        Зараз немає ремонтів з чинною гарантією.
+        Гарантія з'являється, коли ремонт завершено і для нього зазначено кількість днів гарантії.
+    </div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Пристрій</th><th>Завершено</th><th>Гарантія до</th><th>Залишилось днів</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var w in rows)
+            {
+                <tr class="@(w.DaysLeft <= WarnDays ? "table-warning" : "")">
+                    <td><a href="@($"repairs/details?id={w.Id}")">@w.DeviceName</a></td>
+                    <td>@w.CompletedOn.ToString("dd.MM.yyyy")</td>
+                    <td>@w.EndsOn.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @w.DaysLeft
+                        @if (w.DaysLeft <= WarnDays)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">скоро закінчиться</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private const int WarnDays = 14;
+    private readonly DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+    private List<WarrantyRow> rows = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        rows = await WarrantyCalculator.ActiveAsync(db.Repairs, today);
+    }
+}

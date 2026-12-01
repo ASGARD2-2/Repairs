@@ -1,3 +1,5 @@
+@using Repairs.Services
+
 <div class="card mb-3">
     <div class="card-body">
         @if (Caption is not null)
@@ -18,7 +20,13 @@
         {
             <p class="card-text mb-1">Завершено: @(Repair.CompletedOn?.ToString("dd.MM.yyyy") ?? "ще в роботі")</p>
             <p class="card-text mb-1">Вартість: @Repair.Price.ToString("0.00") грн, з них запчастини @Repair.PartsCost.ToString("0.00") грн</p>
-            <p class="card-text">Гарантія: @Repair.WarrantyDays дн.</p>
+            <p class="card-text">
+                Гарантія: @Repair.WarrantyDays дн.
+                @if (Repair.WarrantyDays > 0 && WarrantyCalculator.EndsOn(Repair) is DateOnly end)
+                {
+                    <span>(до @end.ToString("dd.MM.yyyy"))</span>
+                }
+            </p>
         }
     </div>
 </div>

@@ -1,0 +1,60 @@
+@page "/summary"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Data
+@using Repairs.Services
+@inject IDbContextFactory<RepairsContext> DbFactory
+
+<PageTitle>Зведення</PageTitle>
+
+<h1>Зведення</h1>
+
+@if (total.Count == 0)
+{
+    <div class="alert alert-info">
+        Ремонтів ще немає, тому підсумовувати нема чого.
+        <a href="/repairs/create">Додайте перший ремонт</a>.
+    </div>
+}
+else
+{
+    <h2>За типами пристроїв</h2>
+    <table class="table">
+        <thead><tr><th>Тип пристрою</th><th>Кількість</th><th>Сума, грн</th></tr></thead>
+        <tbody>
+            @foreach (var r in byDeviceType)
+            {
+                <tr><td>@r.Name</td><td>@r.Count</td><td>@r.Total.ToString("N2")</td></tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td>@total.Name</td><td>@total.Count</td><td>@total.Total.ToString("N2")</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2>За місяцями</h2>
+    <table class="table">
+        <thead><tr><th>Місяць</th><th>Кількість</th><th>Сума, грн</th></tr></thead>
+        <tbody>
+            @foreach (var r in byMonth)
+            {
+                <tr><td>@r.Name</td><td>@r.Count</td><td>@r.Total.ToString("N2")</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SummaryRow> byDeviceType = new();
+    private List<SummaryRow> byMonth = new();
+    private SummaryRow total = new("Усього", 0, 0m);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        byDeviceType = await SummaryCalculator.ByDeviceTypeAsync(db.Repairs);
+        byMonth = await SummaryCalculator.ByMonthAsync(db.Repairs);
+        total = await SummaryCalculator.TotalAsync(db.Repairs);
+    }
+}

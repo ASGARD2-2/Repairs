@@ -248,3 +248,55 @@ NULL), а `[Required]` - перевіркою форми. `DeviceName` у мен
 - https://learn.microsoft.com/ef/core/querying/client-eval
 - https://learn.microsoft.com/dotnet/standard/data/sqlite/collation
 - https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/
+
+## ЛР 9. Сторінка зведень
+
+Обчислення винесено в окремий клас `Services/SummaryCalculator.cs`. Він приймає
+`IQueryable<Repair>` і повертає готові рядки `SummaryRow(Name, Count, Total)`. Клас не знає
+нічого про сторінки, тому його легко перевірити тестами (ЛР 12).
+
+Три показники:
+1. **За типом пристрою** - скільки ремонтів і на яку суму для ноутбуків, системних блоків
+   і т. д. Так видно, з якою технікою працюю найчастіше і що приносить найбільше.
+2. **За місяцем прийому** - кількість і сума ремонтів по місяцях, видно навантаження.
+3. **Загальний** - усього ремонтів і загальна сума (підсумковий рядок таблиці).
+
+- `SummaryRow` - це `record`: порівнюється за значеннями, а не за посиланням, і
+  описується одним рядком. `Total` має тип `decimal`, як і `Price` у моделі (перетворення
+  на `double` з ЛР 3 змінює тільки зберігання).
+- Назву місяця (`09.2026`) складаю після `ToListAsync`, бо рядок з форматом усередині
+  `Select` EF Core на SQL не перекладає.
+- Порожня база: `Count` і `Sum` дають 0, тому замість таблиць сторінка показує
+  «Ремонтів ще немає... Додайте перший ремонт». Перевірив на порожній базі.
+
+Як перевірив, що рахує база: тимчасово додав `.LogTo(Console.WriteLine, LogLevel.Information)`
+і подивився SQL у консолі. Для першого показника:
+
+```sql
+SELECT "d"."Name", COUNT(*), COALESCE(SUM("r"."Price"), 0.0)
+FROM "Repairs" AS "r"
+INNER JOIN "DeviceTypes" AS "d" ON "r"."DeviceTypeId" = "d"."Id"
+GROUP BY "d"."Name"
+ORDER BY COALESCE(SUM("r"."Price"), 0.0) DESC
+```
+
+Для місяців теж є `GROUP BY` за `strftime('%Y')` і `strftime('%m')`. Тобто групує й
+сумує база, а не застосунок. Після перевірки `LogTo` прибрав.
+
+### Особливість: гарантія (частина 1)
+
+- `Services/WarrantyCalculator.cs`: `EndsOn` рахує дату кінця гарантії (дата завершення +
+  кількість днів), `IsActive` перевіряє, чи гарантія ще діє, `ActiveAsync` повертає
+  ремонти з чинною гарантією.
+- У `ActiveAsync` умову теж виконує база - EF Core переклав `AddDays` у SQL:
+  `date("r"."CompletedOn", CAST("r"."WarrantyDays" AS TEXT) || ' days') >= @today`.
+  Кількість днів, що залишилась, рахую вже в пам'яті.
+- Сторінка `/warranty`: таблиця з датою кінця гарантії й кількістю днів. Якщо лишилося
+  14 днів або менше, рядок жовтий з позначкою «скоро закінчиться».
+- У картці ремонту біля гарантії тепер видно дату: «Гарантія: 90 дн. (до 12.12.2026)».
+
+Джерела:
+- https://learn.microsoft.com/dotnet/csharp/linq/standard-query-operators/grouping-data
+- https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record
+- https://learn.microsoft.com/ef/core/logging-events-diagnostics/simple-logging
+- https://learn.microsoft.com/ef/core/querying/client-eval
