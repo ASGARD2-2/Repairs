@@ -1,0 +1,46 @@
+@page "/devicetypes/details"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Models
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>DeviceType</h2>
+    <hr />
+    @if (devicetype is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Name</dt>
+            <dd class="col-sm-10">@devicetype.Name</dd>
+        </dl>
+        <div>
+            <a href="@($"/devicetypes/edit?id={devicetype.Id}")">Edit</a> |
+            <a href="@($"/devicetypes")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private DeviceType? devicetype;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        devicetype = await context.DeviceTypes.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (devicetype is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

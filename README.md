@@ -18,3 +18,40 @@
 окрему сторінку з ремонтами, на які гарантія ще діє. Ремонти, у яких гарантія
 закінчується найближчими днями, позначено окремо. Так можна швидко перевірити,
 чи має клієнт, який повернувся з тим самим пристроєм, право на безкоштовний ремонт.
+
+## Діаграма класів
+
+```mermaid
+classDiagram
+    class Repair {
+        +int Id
+        +string DeviceName
+        +string? Problem
+        +DateOnly ReceivedOn
+        +DateOnly? CompletedOn
+        +decimal Price
+        +decimal PartsCost
+        +int WarrantyDays
+        +RepairStatus Status
+        +int DeviceTypeId
+        +int ServiceTypeId
+    }
+    class DeviceType {
+        +int Id
+        +string Name
+    }
+    class ServiceType {
+        +int Id
+        +string Name
+    }
+    class RepairStatus {
+        <<enumeration>>
+        Accepted
+        InProgress
+        Done
+        Issued
+    }
+    DeviceType "1" --> "*" Repair : тип пристрою
+    ServiceType "1" --> "*" Repair : вид послуги
+    Repair ..> RepairStatus
+```

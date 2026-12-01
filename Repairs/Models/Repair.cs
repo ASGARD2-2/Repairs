@@ -26,4 +26,10 @@ public class Repair
     public int WarrantyDays { get; set; }          // днів
 
     public RepairStatus Status { get; set; }
+
+    public int DeviceTypeId { get; set; }          // зовнішній ключ
+    public DeviceType? DeviceType { get; set; }    // навігаційна властивість
+
+    public int ServiceTypeId { get; set; }
+    public ServiceType? ServiceType { get; set; }
 }

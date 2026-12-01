@@ -17,6 +17,22 @@ namespace Repairs.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("Repairs.Models.DeviceType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeviceTypes");
+                });
+
             modelBuilder.Entity("Repairs.Models.Repair", b =>
                 {
                     b.Property<int>("Id")
@@ -31,6 +47,9 @@ namespace Repairs.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DeviceTypeId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("PartsCost")
                         .HasColumnType("REAL");
 
@@ -44,6 +63,9 @@ namespace Repairs.Migrations
                     b.Property<DateOnly>("ReceivedOn")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("ServiceTypeId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
@@ -52,10 +74,49 @@ namespace Repairs.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeviceTypeId");
+
+                    b.HasIndex("ServiceTypeId");
+
                     b.HasIndex("DeviceName", "ReceivedOn")
                         .IsUnique();
 
                     b.ToTable("Repairs");
+                });
+
+            modelBuilder.Entity("Repairs.Models.ServiceType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ServiceTypes");
+                });
+
+            modelBuilder.Entity("Repairs.Models.Repair", b =>
+                {
+                    b.HasOne("Repairs.Models.DeviceType", "DeviceType")
+                        .WithMany()
+                        .HasForeignKey("DeviceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Repairs.Models.ServiceType", "ServiceType")
+                        .WithMany()
+                        .HasForeignKey("ServiceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DeviceType");
+
+                    b.Navigation("ServiceType");
                 });
 #pragma warning restore 612, 618
         }

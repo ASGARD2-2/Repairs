@@ -1,0 +1,90 @@
+@page "/devicetypes/edit"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Models
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>DeviceType</h2>
+<hr />
+@if (DeviceType is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="DeviceType" OnValidSubmit="UpdateDeviceType" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="DeviceType.Id" value="@DeviceType.Id" />
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="name" class="form-label">Name:</label>
+                    <InputText id="name" @bind-Value="DeviceType.Name" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => DeviceType.Name" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/devicetypes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private DeviceType? DeviceType { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        DeviceType ??= await context.DeviceTypes.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (DeviceType is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateDeviceType()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(DeviceType!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!DeviceTypeExists(DeviceType!.Id))
+            {
+                NavigationManager.NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/devicetypes");
+    }
+
+    private bool DeviceTypeExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.DeviceTypes.Any(e => e.Id == id);
+    }
+}

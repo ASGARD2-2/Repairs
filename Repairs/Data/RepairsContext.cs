@@ -9,6 +9,8 @@ public class RepairsContext : DbContext
         : base(options) { }
 
     public DbSet<Repair> Repairs => Set<Repair>();
+    public DbSet<DeviceType> DeviceTypes => Set<DeviceType>();
+    public DbSet<ServiceType> ServiceTypes => Set<ServiceType>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -19,5 +21,17 @@ public class RepairsContext : DbContext
         b.Entity<Repair>()
             .HasIndex(x => new { x.DeviceName, x.ReceivedOn })
             .IsUnique();
+
+        b.Entity<Repair>()
+            .HasOne(x => x.DeviceType)
+            .WithMany()
+            .HasForeignKey(x => x.DeviceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<Repair>()
+            .HasOne(x => x.ServiceType)
+            .WithMany()
+            .HasForeignKey(x => x.ServiceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

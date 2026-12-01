@@ -12,6 +12,7 @@
         {
             <p class="card-text">@Repair.Problem</p>
         }
+        <p class="card-text mb-1">Тип пристрою: @Repair.DeviceType?.Name, послуга: @Repair.ServiceType?.Name</p>
         <p class="card-text mb-1">Прийнято: @Repair.ReceivedOn.ToString("dd.MM.yyyy")</p>
         @if (ShowDetails)
         {

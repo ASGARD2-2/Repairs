@@ -1,0 +1,47 @@
+@page "/servicetypes/create"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Models
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>ServiceType</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="ServiceType" OnValidSubmit="AddServiceType" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="name" class="form-label">Name:</label> 
+                <InputText id="name" @bind-Value="ServiceType.Name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => ServiceType.Name" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/servicetypes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private ServiceType ServiceType { get; set; } = default!;
+
+    protected override void OnInitialized() => ServiceType ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddServiceType()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.ServiceTypes.Add(ServiceType);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/servicetypes");
+    }
+}

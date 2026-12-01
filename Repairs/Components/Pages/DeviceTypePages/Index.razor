@@ -1,0 +1,36 @@
+@page "/devicetypes"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Repairs.Models
+@using Repairs.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="devicetypes/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.DeviceTypes">
+    <PropertyColumn Property="devicetype => devicetype.Name" />
+
+    <TemplateColumn Context="devicetype">
+        <a href="@($"devicetypes/edit?id={devicetype.Id}")">Edit</a> |
+        <a href="@($"devicetypes/details?id={devicetype.Id}")">Details</a> |
+        <a href="@($"devicetypes/delete?id={devicetype.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private RepairsContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

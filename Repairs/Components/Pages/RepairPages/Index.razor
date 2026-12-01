@@ -14,7 +14,7 @@
     <a href="repairs/create">Create New</a>
 </p>
 
-<QuickGrid Class="table" Items="@context.Repairs.OrderBy(r => r.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<QuickGrid Class="table" Items="@context.Repairs.Include(x => x.DeviceType).Include(x => x.ServiceType).OrderBy(r => r.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
     <PropertyColumn Property="repair => repair.DeviceName" />
     <PropertyColumn Property="repair => repair.Problem" />
     <PropertyColumn Property="repair => repair.ReceivedOn" />
@@ -23,6 +23,8 @@
     <PropertyColumn Property="repair => repair.PartsCost" />
     <PropertyColumn Property="repair => repair.WarrantyDays" />
     <PropertyColumn Property="repair => repair.Status" />
+    <PropertyColumn Property="repair => repair.DeviceType!.Name" Title="Тип пристрою" />
+    <PropertyColumn Property="repair => repair.ServiceType!.Name" Title="Вид послуги" />
 
     <TemplateColumn Context="repair">
         <a href="@($"repairs/edit?id={repair.Id}")">Edit</a> |

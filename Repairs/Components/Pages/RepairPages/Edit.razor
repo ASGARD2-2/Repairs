@@ -72,6 +72,24 @@ else
                     </InputSelect>
                     <ValidationMessage For="() => Repair.Status" class="text-danger" />
                 </div>
+                <div class="mb-3">
+                    <label for="devicetype" class="form-label">Тип пристрою:</label>
+                    <InputSelect id="devicetype" @bind-Value="Repair.DeviceTypeId" class="form-select">
+                        @foreach (var d in deviceTypes)
+                        {
+                            <option value="@d.Id">@d.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="mb-3">
+                    <label for="servicetype" class="form-label">Вид послуги:</label>
+                    <InputSelect id="servicetype" @bind-Value="Repair.ServiceTypeId" class="form-select">
+                        @foreach (var s in serviceTypes)
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    </InputSelect>
+                </div>
                 <button type="submit" class="btn btn-primary">Save</button>
             </EditForm>
         </div>
@@ -90,11 +108,15 @@ else
     private Repair? Repair { get; set; }
 
     private string? error;
+    private List<DeviceType> deviceTypes = new();
+    private List<ServiceType> serviceTypes = new();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
         Repair ??= await context.Repairs.FirstOrDefaultAsync(m => m.Id == Id);
+        deviceTypes = await context.DeviceTypes.OrderBy(d => d.Name).ToListAsync();
+        serviceTypes = await context.ServiceTypes.OrderBy(s => s.Name).ToListAsync();
 
         if (Repair is null)
         {
