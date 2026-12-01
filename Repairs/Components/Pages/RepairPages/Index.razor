@@ -1,0 +1,59 @@
+@page "/repairs"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Repairs.Models
+@using Repairs.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="repairs/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="@context.Repairs.OrderBy(r => r.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+    <PropertyColumn Property="repair => repair.DeviceName" />
+    <PropertyColumn Property="repair => repair.Problem" />
+    <PropertyColumn Property="repair => repair.ReceivedOn" />
+    <PropertyColumn Property="repair => repair.CompletedOn" />
+    <PropertyColumn Property="repair => repair.Price" />
+    <PropertyColumn Property="repair => repair.PartsCost" />
+    <PropertyColumn Property="repair => repair.WarrantyDays" />
+    <PropertyColumn Property="repair => repair.Status" />
+
+    <TemplateColumn Context="repair">
+        <a href="@($"repairs/edit?id={repair.Id}")">Edit</a> |
+        <a href="@($"repairs/details?id={repair.Id}")">Details</a> |
+        <a href="@($"repairs/delete?id={repair.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<nav>
+    @if (CurrentPage > 1)
+    {
+        <a class="btn btn-outline-secondary" href="@($"repairs?page={CurrentPage - 1}")">Назад</a>
+    }
+    <span class="mx-2">Сторінка @CurrentPage</span>
+    @if (context.Repairs.Count() > CurrentPage * PageSize)
+    {
+        <a class="btn btn-outline-secondary" href="@($"repairs?page={CurrentPage + 1}")">Далі</a>
+    }
+</nav>
+
+@code {
+    private RepairsContext context = default!;
+
+    private const int PageSize = 10;
+    [SupplyParameterFromQuery] public int? Page { get; set; }
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,86 @@
+@page "/repairs/create"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Models
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Repair</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Repair" OnValidSubmit="AddRepair" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="devicename" class="form-label">DeviceName:</label> 
+                <InputText id="devicename" @bind-Value="Repair.DeviceName" class="form-control" /> 
+                <ValidationMessage For="() => Repair.DeviceName" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="problem" class="form-label">Problem:</label> 
+                <InputText id="problem" @bind-Value="Repair.Problem" class="form-control" /> 
+                <ValidationMessage For="() => Repair.Problem" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="receivedon" class="form-label">ReceivedOn:</label> 
+                <InputDate id="receivedon" @bind-Value="Repair.ReceivedOn" class="form-control" /> 
+                <ValidationMessage For="() => Repair.ReceivedOn" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="completedon" class="form-label">CompletedOn:</label> 
+                <InputDate id="completedon" @bind-Value="Repair.CompletedOn" class="form-control" /> 
+                <ValidationMessage For="() => Repair.CompletedOn" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label> 
+                <InputNumber id="price" @bind-Value="Repair.Price" class="form-control" /> 
+                <ValidationMessage For="() => Repair.Price" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="partscost" class="form-label">PartsCost:</label> 
+                <InputNumber id="partscost" @bind-Value="Repair.PartsCost" class="form-control" /> 
+                <ValidationMessage For="() => Repair.PartsCost" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="warrantydays" class="form-label">WarrantyDays:</label> 
+                <InputNumber id="warrantydays" @bind-Value="Repair.WarrantyDays" class="form-control" /> 
+                <ValidationMessage For="() => Repair.WarrantyDays" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="status" class="form-label">Status:</label> 
+                <InputSelect id="status" @bind-Value="Repair.Status" class="form-select">
+                    @foreach (var s in Enum.GetValues<RepairStatus>())
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </InputSelect> 
+                <ValidationMessage For="() => Repair.Status" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/repairs">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Repair Repair { get; set; } = default!;
+
+    protected override void OnInitialized() => Repair ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddRepair()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Repairs.Add(Repair);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/repairs");
+    }
+}

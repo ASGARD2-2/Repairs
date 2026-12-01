@@ -1,0 +1,60 @@
+@page "/repairs/details"
+@using Microsoft.EntityFrameworkCore
+@using Repairs.Models
+@inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Repair</h2>
+    <hr />
+    @if (repair is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">DeviceName</dt>
+            <dd class="col-sm-10">@repair.DeviceName</dd>
+            <dt class="col-sm-2">Problem</dt>
+            <dd class="col-sm-10">@repair.Problem</dd>
+            <dt class="col-sm-2">ReceivedOn</dt>
+            <dd class="col-sm-10">@repair.ReceivedOn</dd>
+            <dt class="col-sm-2">CompletedOn</dt>
+            <dd class="col-sm-10">@repair.CompletedOn</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@repair.Price</dd>
+            <dt class="col-sm-2">PartsCost</dt>
+            <dd class="col-sm-10">@repair.PartsCost</dd>
+            <dt class="col-sm-2">WarrantyDays</dt>
+            <dd class="col-sm-10">@repair.WarrantyDays</dd>
+            <dt class="col-sm-2">Status</dt>
+            <dd class="col-sm-10">@repair.Status</dd>
+        </dl>
+        <div>
+            <a href="@($"/repairs/edit?id={repair.Id}")">Edit</a> |
+            <a href="@($"/repairs")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Repair? repair;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        repair = await context.Repairs.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (repair is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

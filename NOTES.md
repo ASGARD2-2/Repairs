@@ -47,3 +47,49 @@
 - https://learn.microsoft.com/ef/core/managing-schemas/migrations/
 - https://learn.microsoft.com/ef/core/providers/sqlite/limitations
 - https://learn.microsoft.com/dotnet/core/extensions/dependency-injection
+
+## ЛР 4. Генератор сторінок
+
+Генератор спершу відмовився працювати з повідомленням, що бракує пакета
+`Microsoft.EntityFrameworkCore.Tools`. Я додав цей пакет (версія 10.*), і сторінки створились.
+
+Генератор сам змінив `Program.cs`: дописав `AddInteractiveServerComponents()`,
+`AddInteractiveServerRenderMode()` і рядки для сторінки помилок бази. Я повернув
+`Program.cs` до попереднього стану, бо в проєкті навмисно немає інтерактивності, а
+`UseMigrationsEndPoint` він поставив ще й не в ту гілку (для Production). Також генератор
+зробив для `Status` звичайне текстове поле `InputText`, і проєкт не збирався: `InputText`
+працює тільки з рядками. Замінив його на `InputSelect` зі списком значень `RepairStatus`.
+
+Пояснення п'яти місць створеного коду:
+
+1. **`@page "/repairs"`** - адреса сторінки. Генератор сам утворив множину від назви типу
+   `Repair`, вийшло `repairs`, а решта сторінок - `repairs/create`, `repairs/edit` і т. д.
+   Адресу я взяв з першого рядка `Index.razor`, а не вгадував.
+2. **Немає `@rendermode`** - отже, сторінка відтворюється статично на сервері: сервер
+   збирає готовий HTML і віддає браузеру, а далі вже нічого не чекає. Через це не працюють
+   `@onclick` і `Paginator`, тому розбиття на сторінки я зробив звичайними посиланнями
+   `repairs?page=2`.
+3. **`@inject IDbContextFactory<RepairsContext> DbFactory`** - сторінка не створює фабрику
+   сама, а отримує її від платформи. Фабрику я зареєстрував у `Program.cs` у ЛР 3
+   (`AddDbContextFactory`), і платформа підставляє її сюди.
+4. **`Items` у `QuickGrid`** - туди передається `IQueryable`, тобто ще не виконаний запит.
+   Тому `OrderBy`, `Skip` і `Take` перетворюються на SQL з `ORDER BY ... LIMIT ... OFFSET`,
+   і з бази читаються лише 10 записів поточної сторінки, а не вся таблиця.
+5. **`EditForm` з `FormName` і `[SupplyParameterFromForm]`** - після надсилання форми
+   платформа сама заповнює властивість `Repair` значеннями з полів. `FormName` ("create",
+   "edit") потрібен, щоб відрізнити форму, якщо їх на сторінці кілька. Метод з
+   `OnValidSubmit` викликається тільки тоді, коли перевірка пройшла, зберігає запис і
+   через `NavigationManager.NavigateTo("/repairs")` повертає до переліку.
+
+Чого створений код не враховує: підписи англійською (`DeviceName`, `PartsCost`), стан
+показується назвою з enum (`InProgress`), немає перевірок (можна зберегти порожню назву
+або дату завершення раніше дати прийому), немає сортування й пошуку. Це виправляю в
+наступних роботах.
+
+Записи вніс справжні (17 ремонтів з вересня по грудень), перевірив створення,
+редагування, видалення і перехід між сторінками.
+
+Джерела:
+- https://learn.microsoft.com/aspnet/core/fundamentals/tools/dotnet-aspnet-codegenerator
+- https://learn.microsoft.com/aspnet/core/blazor/components/quickgrid
+- https://learn.microsoft.com/aspnet/core/blazor/fundamentals/routing
