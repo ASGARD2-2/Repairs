@@ -1,0 +1,39 @@
+<div class="card mb-3">
+    <div class="card-body">
+        @if (Caption is not null)
+        {
+            <h6 class="card-subtitle mb-2 text-body-secondary">@Caption</h6>
+        }
+        <h5 class="card-title">
+            @Repair.DeviceName
+            <span class="badge @StatusClass">@Repair.Status.ToUkrainian()</span>
+        </h5>
+        @if (!string.IsNullOrWhiteSpace(Repair.Problem))
+        {
+            <p class="card-text">@Repair.Problem</p>
+        }
+        <p class="card-text mb-1">Прийнято: @Repair.ReceivedOn.ToString("dd.MM.yyyy")</p>
+        @if (ShowDetails)
+        {
+            <p class="card-text mb-1">Завершено: @(Repair.CompletedOn?.ToString("dd.MM.yyyy") ?? "ще в роботі")</p>
+            <p class="card-text mb-1">Вартість: @Repair.Price.ToString("0.00") грн, з них запчастини @Repair.PartsCost.ToString("0.00") грн</p>
+            <p class="card-text">Гарантія: @Repair.WarrantyDays дн.</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Repair Repair { get; set; } = default!;
+
+    [Parameter] public string? Caption { get; set; }
+    [Parameter] public bool ShowDetails { get; set; } = true;
+
+    private string StatusClass => Repair.Status switch
+    {
+        RepairStatus.Accepted => "bg-secondary",
+        RepairStatus.InProgress => "bg-warning text-dark",
+        RepairStatus.Done => "bg-info text-dark",
+        _ => "bg-success"
+    };
+}

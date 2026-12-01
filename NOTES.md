@@ -93,3 +93,27 @@
 - https://learn.microsoft.com/aspnet/core/fundamentals/tools/dotnet-aspnet-codegenerator
 - https://learn.microsoft.com/aspnet/core/blazor/components/quickgrid
 - https://learn.microsoft.com/aspnet/core/blazor/fundamentals/routing
+
+## ЛР 5. Власний компонент
+
+- Компонент `Components/RepairCard.razor` - картка одного ремонту: назва пристрою,
+  позначка стану, опис несправності, дати, вартість і гарантія.
+- `Repair` - параметр даних, позначений `[Parameter, EditorRequired]`: без нього картці
+  нема чого показувати. `EditorRequired` дає лише попередження в середовищі розробки, під
+  час роботи застосунок він не зупиняє.
+- `Caption` і `ShowDetails` - параметри вигляду. Вони не обов'язкові, тому без
+  `EditorRequired`, а `ShowDetails` має типове значення `true`.
+- Картку використав на двох сторінках: у `Details.razor` повна картка з підписом
+  «Подробиці запису», у `Delete.razor` - коротка (`ShowDetails="false"`) з підписом
+  «Перевірте, що видаляєте». Раніше на обох сторінках була однакова розмітка `<dl>` з
+  вісьмома парами «підпис - значення», тепер вона описана в одному місці.
+- `= default!` означає: значення зараз немає, але я знаю, що його передадуть, тому не
+  треба попереджати. Знак `?` у типі навпаки дозволяє відсутність значення.
+- Стан ремонту на картці показую українською через метод розширення
+  `RepairStatusExtensions.ToUkrainian()`, а колір позначки залежить від стану.
+- До `Components/_Imports.razor` додав `@using Repairs.Models`, інакше компоненти не
+  бачать тип `Repair`.
+
+Джерела:
+- https://learn.microsoft.com/aspnet/core/blazor/components/
+- https://learn.microsoft.com/aspnet/core/mvc/views/razor
