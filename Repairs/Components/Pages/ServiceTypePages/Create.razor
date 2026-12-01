@@ -39,7 +39,7 @@
     // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddServiceType()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.ServiceTypes.Add(ServiceType);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/servicetypes");

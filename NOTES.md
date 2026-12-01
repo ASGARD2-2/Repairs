@@ -199,3 +199,52 @@ NULL), а `[Required]` - перевіркою форми. `DeviceName` у мен
 - https://learn.microsoft.com/ef/core/modeling/relationships
 - https://learn.microsoft.com/ef/core/querying/related-data/
 - https://docs.github.com/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+
+## ЛР 8. Пошук, фільтр і впорядкування
+
+- Службова властивість `DeviceNameSearch` - назва пристрою в нижньому регістрі. Вона
+  потрібна, бо SQLite без урахування регістру порівнює тільки латиницю: `lower()` не
+  змінює кирилицю, а `Contains` перекладається на `instr`, який чутливий до регістру.
+  Другий спосіб - зареєструвати своє правило порівняння через
+  `SqliteConnection.CreateCollation`, але окрема властивість простіша.
+- У міграцію `AddDeviceNameSearch` дописав `UPDATE Repairs SET DeviceNameSearch = lower(DeviceName)`.
+  Після неї в базі було «Ноутбук lenovo ideapad...»: латиниця стала малою, а «Ноутбук»
+  лишився з великої. Пошук «ноутбук» знаходив 0 записів, а «LENOVO» - 3. Тому я один раз
+  перезберіг кожен запис через форму редагування: там поле заповнює код C#
+  (`ToLowerInvariant()`), який працює з обома абетками. Після цього «ноутбук» знаходить 8.
+- Поле заповнюється в `Create.razor` і `Edit.razor` перед збереженням.
+- Сторінка переліку: пошук за назвою, фільтр за типом пристрою, впорядкування за назвою,
+  вартістю або датою прийому. Умови лежать в адресі (`/repairs?search=ноутбук&sort=price`),
+  тому посилання можна скопіювати, а «Назад»/«Далі» зберігають відбір. Текст пошуку в
+  посиланнях кодую через `Uri.EscapeDataString`, бо там можуть бути пробіли й кирилиця.
+- Запит будую й виконую в одному методі `LoadAsync` усередині `await using`. Віддавати
+  назовні `IQueryable` не можна: контекст на той час уже закритий, і буде
+  `ObjectDisposedException`. Відбір і сортування робить база (`WHERE`, `ORDER BY`), а
+  розбиття на сторінки - застосунок, бо `LoadAsync` повертає готовий список. Для такої
+  кількості записів це нормально.
+- `IQueryable` - це ще не виконаний запит, його перекладають на SQL. `IEnumerable` -
+  об'єкти вже в пам'яті. Якщо поставити `ToList()` перед `Where`, спочатку прочитається
+  вся таблиця, а фільтр відбудеться в пам'яті. На 17 записах різниці не видно, на десятках
+  тисяч - буде.
+
+Перевірка асинхронності. Шукав по всіх файлах `ToList(`, `First(`, `FirstOrDefault(`,
+`SaveChanges(`, `.Result`, `.Wait(`. Перевірені файли:
+`Components/Pages/RepairPages/*.razor`, `Components/Pages/DeviceTypePages/*.razor`,
+`Components/Pages/ServiceTypePages/*.razor`, `Data/RepairsContext.cs`, `Program.cs`.
+Синхронних викликів до бази з цього списку не знайшов. Додатково замінив:
+- `DbFactory.CreateDbContext()` на `await DbFactory.CreateDbContextAsync()` з `await using`
+  у сторінках створення, редагування, подробиць і видалення;
+- синхронні `Any(...)` у методах `RepairExists`, `DeviceTypeExists`, `ServiceTypeExists`
+  на `AnyAsync` (методи стали `...ExistsAsync`);
+- `context.Repairs.Count()` у переліку зник разом з полем `context`.
+У `Index.razor` довідників лишив поле контексту від генератора: там `QuickGrid` сам
+виконує запит асинхронно через адаптер EF.
+
+`.Result` замість `await` писати не можна: потік блокується й чекає, а під навантаженням
+так закінчуються вільні потоки.
+
+Джерела:
+- https://learn.microsoft.com/ef/core/querying/
+- https://learn.microsoft.com/ef/core/querying/client-eval
+- https://learn.microsoft.com/dotnet/standard/data/sqlite/collation
+- https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/

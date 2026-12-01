@@ -27,6 +27,9 @@ public class Repair
 
     public RepairStatus Status { get; set; }
 
+    // тільки для пошуку
+    public string DeviceNameSearch { get; set; } = "";
+
     public int DeviceTypeId { get; set; }          // зовнішній ключ
     public DeviceType? DeviceType { get; set; }    // навігаційна властивість
 

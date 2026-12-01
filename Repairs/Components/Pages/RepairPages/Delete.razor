@@ -33,7 +33,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         repair = await context.Repairs
             .Include(x => x.DeviceType).Include(x => x.ServiceType)
             .FirstOrDefaultAsync(m => m.Id == Id);
@@ -46,7 +46,7 @@
 
     private async Task DeleteRepair()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.Repairs.Remove(repair!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/repairs");

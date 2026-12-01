@@ -113,7 +113,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         Repair ??= await context.Repairs.FirstOrDefaultAsync(m => m.Id == Id);
         deviceTypes = await context.DeviceTypes.OrderBy(d => d.Name).ToListAsync();
         serviceTypes = await context.ServiceTypes.OrderBy(s => s.Name).ToListAsync();
@@ -132,7 +132,8 @@ else
         if (error is not null)
             return;
 
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
+        Repair!.DeviceNameSearch = Repair.DeviceName.ToLowerInvariant();
         context.Attach(Repair!).State = EntityState.Modified;
 
         try
@@ -141,7 +142,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!RepairExists(Repair!.Id))
+            if (!await RepairExistsAsync(Repair!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -160,9 +161,9 @@ else
         NavigationManager.NavigateTo("/repairs");
     }
 
-    private bool RepairExists(int id)
+    private async Task<bool> RepairExistsAsync(int id)
     {
-        using var context = DbFactory.CreateDbContext();
-        return context.Repairs.Any(e => e.Id == id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        return await context.Repairs.AnyAsync(e => e.Id == id);
     }
 }

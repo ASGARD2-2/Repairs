@@ -3,7 +3,6 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Repairs.Models
 @using Repairs.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<Repairs.Data.RepairsContext> DbFactory
 
 <PageTitle>Index</PageTitle>
@@ -14,7 +13,32 @@
     <a href="repairs/create">Create New</a>
 </p>
 
-<QuickGrid Class="table" Items="@context.Repairs.Include(x => x.DeviceType).Include(x => x.ServiceType).OrderBy(r => r.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<form method="get" class="row g-2 mb-3">
+    <div class="col">
+        <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою пристрою" />
+    </div>
+    <div class="col">
+        <select name="deviceTypeId" class="form-select">
+            <option value="">Усі типи пристроїв</option>
+            @foreach (var d in deviceTypes)
+            {
+                <option value="@d.Id" selected="@(DeviceTypeId == d.Id)">@d.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col">
+        <select name="sort" class="form-select">
+            <option value="">За назвою</option>
+            <option value="price" selected="@(Sort == "price")">За вартістю</option>
+            <option value="date" selected="@(Sort == "date")">За датою прийому</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Шукати</button>
+    </div>
+</form>
+
+<QuickGrid Class="table" Items="@repairs.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
     <PropertyColumn Property="repair => repair.DeviceName" />
     <PropertyColumn Property="repair => repair.Problem" />
     <PropertyColumn Property="repair => repair.ReceivedOn" />
@@ -36,26 +60,59 @@
 <nav>
     @if (CurrentPage > 1)
     {
-        <a class="btn btn-outline-secondary" href="@($"repairs?page={CurrentPage - 1}")">Назад</a>
+        <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage - 1)">Назад</a>
     }
     <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (context.Repairs.Count() > CurrentPage * PageSize)
+    @if (repairs.Count > CurrentPage * PageSize)
     {
-        <a class="btn btn-outline-secondary" href="@($"repairs?page={CurrentPage + 1}")">Далі</a>
+        <a class="btn btn-outline-secondary" href="@PageUrl(CurrentPage + 1)">Далі</a>
     }
 </nav>
 
 @code {
-    private RepairsContext context = default!;
-
     private const int PageSize = 10;
     [SupplyParameterFromQuery] public int? Page { get; set; }
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 
-    protected override void OnInitialized()
+    [SupplyParameterFromQuery] public string? Search { get; set; }
+    [SupplyParameterFromQuery] public int? DeviceTypeId { get; set; }
+    [SupplyParameterFromQuery] public string? Sort { get; set; }
+
+    private List<Repair> repairs = new();
+    private List<DeviceType> deviceTypes = new();
+
+    protected override async Task OnInitializedAsync()
     {
-        context = DbFactory.CreateDbContext();
+        repairs = await LoadAsync();
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        deviceTypes = await db.DeviceTypes.OrderBy(d => d.Name).ToListAsync();
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private async Task<List<Repair>> LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var q = db.Repairs.Include(x => x.DeviceType).Include(x => x.ServiceType).AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            var s = Search.Trim().ToLowerInvariant();
+            q = q.Where(x => x.DeviceNameSearch.Contains(s));
+        }
+
+        if (DeviceTypeId is int id)
+            q = q.Where(x => x.DeviceTypeId == id);
+
+        q = Sort switch
+        {
+            "price" => q.OrderByDescending(x => x.Price),
+            "date" => q.OrderByDescending(x => x.ReceivedOn),
+            _ => q.OrderBy(x => x.DeviceName)
+        };
+
+        return await q.ToListAsync();
+    }
+
+    private string PageUrl(int page) =>
+        $"repairs?page={page}&search={Uri.EscapeDataString(Search ?? "")}&deviceTypeId={DeviceTypeId}&sort={Sort}";
 }

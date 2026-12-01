@@ -47,6 +47,10 @@ namespace Repairs.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DeviceNameSearch")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("DeviceTypeId")
                         .HasColumnType("INTEGER");
 

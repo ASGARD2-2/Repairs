@@ -35,7 +35,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         devicetype = await context.DeviceTypes.FirstOrDefaultAsync(m => m.Id == Id);
 
         if (devicetype is null)

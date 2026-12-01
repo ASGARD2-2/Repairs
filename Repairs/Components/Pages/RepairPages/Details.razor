@@ -32,7 +32,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         repair = await context.Repairs
             .Include(x => x.DeviceType).Include(x => x.ServiceType)
             .FirstOrDefaultAsync(m => m.Id == Id);

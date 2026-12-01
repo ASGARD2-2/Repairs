@@ -47,7 +47,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         DeviceType ??= await context.DeviceTypes.FirstOrDefaultAsync(m => m.Id == Id);
 
         if (DeviceType is null)
@@ -60,7 +60,7 @@ else
     // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task UpdateDeviceType()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.Attach(DeviceType!).State = EntityState.Modified;
 
         try
@@ -69,7 +69,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!DeviceTypeExists(DeviceType!.Id))
+            if (!await DeviceTypeExistsAsync(DeviceType!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -82,9 +82,9 @@ else
         NavigationManager.NavigateTo("/devicetypes");
     }
 
-    private bool DeviceTypeExists(int id)
+    private async Task<bool> DeviceTypeExistsAsync(int id)
     {
-        using var context = DbFactory.CreateDbContext();
-        return context.DeviceTypes.Any(e => e.Id == id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        return await context.DeviceTypes.AnyAsync(e => e.Id == id);
     }
 }

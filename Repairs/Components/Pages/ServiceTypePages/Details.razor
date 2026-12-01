@@ -35,7 +35,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         servicetype = await context.ServiceTypes.FirstOrDefaultAsync(m => m.Id == Id);
 
         if (servicetype is null)

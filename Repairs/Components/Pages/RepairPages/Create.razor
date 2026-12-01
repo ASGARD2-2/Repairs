@@ -117,7 +117,8 @@
         if (error is not null)
             return;
 
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
+        Repair.DeviceNameSearch = Repair.DeviceName.ToLowerInvariant();
         context.Repairs.Add(Repair);
         try
         {
