@@ -21,7 +21,7 @@
 місяцями - `ReceivedOn`.
 
 Джерела:
-- https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/
+- https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/built-in-types
 - https://learn.microsoft.com/dotnet/csharp/nullable-references
 - https://learn.microsoft.com/dotnet/csharp/properties
 
@@ -386,7 +386,7 @@ ORDER BY COALESCE(SUM("r"."Price"), 0.0) DESC
 - https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview
 - https://learn.microsoft.com/aspnet/core/tutorials/min-web-api
 - https://guides.scalar.com/scalar/scalar-api-references/net-integration
-- https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/
+- https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/overview
 
 ## ЛР 12. Модульні тести
 
